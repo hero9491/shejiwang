@@ -1,0 +1,17 @@
+.DS_Store
+
+# Dependencies and build outputs
+**/node_modules/
+**/dist/
+**/coverage/
+**/*.tsbuildinfo
+
+# Local configuration and runtime data
+**/.env
+**/.env.local
+**/*.sqlite
+**/uploads/
+*.log
+
+# Independent generated helper assets
+ha-v2-upgrade/

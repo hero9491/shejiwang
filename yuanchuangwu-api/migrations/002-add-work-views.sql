@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS work_views (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  workId INT NOT NULL,
+  date DATE NOT NULL,
+  visitor VARCHAR(64) NOT NULL,
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  UNIQUE KEY uk_work_view_visitor (workId, date, visitor),
+  CONSTRAINT fk_view_work FOREIGN KEY (workId) REFERENCES works(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;

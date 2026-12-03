@@ -1,0 +1,85 @@
+CREATE TABLE users (
+  id INT AUTO_INCREMENT PRIMARY KEY, username VARCHAR(64) NOT NULL UNIQUE, passwordHash VARCHAR(255) NOT NULL,
+  nickname VARCHAR(64) NOT NULL, avatar VARCHAR(255), wechat VARCHAR(64), phone VARCHAR(32),
+  status ENUM('pending','active','disabled') NOT NULL DEFAULT 'pending', isAdmin TINYINT(1) NOT NULL DEFAULT 0,
+  totalContacts INT NOT NULL DEFAULT 0, lastActiveAt DATETIME NULL, createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updatedAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE categories (
+  id INT AUTO_INCREMENT PRIMARY KEY, type VARCHAR(32) NOT NULL, name VARCHAR(64) NOT NULL,
+  sort INT NOT NULL DEFAULT 0, enabled TINYINT(1) NOT NULL DEFAULT 1
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE works (
+  id INT AUTO_INCREMENT PRIMARY KEY, authorId INT NOT NULL, title VARCHAR(100) NOT NULL, category VARCHAR(32) NOT NULL,
+  summary VARCHAR(100) NOT NULL, content TEXT NOT NULL, cover VARCHAR(255) NOT NULL, video VARCHAR(255) NOT NULL,
+  screenshots TEXT NULL, wechat VARCHAR(255), phone VARCHAR(255),
+  status ENUM('pending','published','rejected','offline') NOT NULL DEFAULT 'pending', rejectReason VARCHAR(255),
+  pinned TINYINT(1) NOT NULL DEFAULT 0, recommended TINYINT(1) NOT NULL DEFAULT 0,
+  views INT NOT NULL DEFAULT 0, likes INT NOT NULL DEFAULT 0, favorites INT NOT NULL DEFAULT 0, contacts INT NOT NULL DEFAULT 0,
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), updatedAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  CONSTRAINT fk_works_author FOREIGN KEY (authorId) REFERENCES users(id)
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE work_daily_views (
+  id INT AUTO_INCREMENT PRIMARY KEY, workId INT NOT NULL, date DATE NOT NULL, views INT NOT NULL DEFAULT 0,
+  UNIQUE KEY uk_work_view_day (workId,date), CONSTRAINT fk_daily_work FOREIGN KEY (workId) REFERENCES works(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE work_views (
+  id INT AUTO_INCREMENT PRIMARY KEY, workId INT NOT NULL, date DATE NOT NULL, visitor VARCHAR(64) NOT NULL,
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), UNIQUE KEY uk_work_view_visitor (workId,date,visitor),
+  CONSTRAINT fk_view_work FOREIGN KEY (workId) REFERENCES works(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE work_interactions (
+  id INT AUTO_INCREMENT PRIMARY KEY, userId INT NOT NULL, workId INT NOT NULL, type VARCHAR(16) NOT NULL,
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), UNIQUE KEY uk_work_interaction (userId,workId,type),
+  CONSTRAINT fk_interaction_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_interaction_work FOREIGN KEY (workId) REFERENCES works(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE reviews (
+  id INT AUTO_INCREMENT PRIMARY KEY, workId INT NOT NULL, userId INT NOT NULL, content TEXT NOT NULL,
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  CONSTRAINT fk_review_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_review_work FOREIGN KEY (workId) REFERENCES works(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE contact_records (
+  id INT AUTO_INCREMENT PRIMARY KEY, workId INT NOT NULL, userId INT NULL, channel VARCHAR(16) NOT NULL,
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  CONSTRAINT fk_contact_work FOREIGN KEY (workId) REFERENCES works(id) ON DELETE CASCADE,
+  CONSTRAINT fk_contact_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE SET NULL
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE bounties (
+  id INT AUTO_INCREMENT PRIMARY KEY, publisherId INT NOT NULL, title VARCHAR(100) NOT NULL, category VARCHAR(32) NOT NULL,
+  budget DECIMAL(12,2) NOT NULL, content TEXT NOT NULL, wechat VARCHAR(255), phone VARCHAR(255),
+  status ENUM('pending','published','rejected','offline') NOT NULL DEFAULT 'pending', rejectReason VARCHAR(255),
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), updatedAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  CONSTRAINT fk_bounty_publisher FOREIGN KEY (publisherId) REFERENCES users(id)
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE bounty_applications (
+  id INT AUTO_INCREMENT PRIMARY KEY, bountyId INT NOT NULL, applicantId INT NOT NULL, message VARCHAR(255), wechat VARCHAR(255), phone VARCHAR(255),
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), UNIQUE KEY uk_bounty_applicant (bountyId,applicantId),
+  CONSTRAINT fk_application_bounty FOREIGN KEY (bountyId) REFERENCES bounties(id) ON DELETE CASCADE,
+  CONSTRAINT fk_application_user FOREIGN KEY (applicantId) REFERENCES users(id) ON DELETE CASCADE
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE articles (
+  id INT AUTO_INCREMENT PRIMARY KEY, title VARCHAR(150) NOT NULL, category VARCHAR(32) NOT NULL, summary VARCHAR(200) NOT NULL,
+  content TEXT NOT NULL, attachments TEXT NULL, published TINYINT(1) NOT NULL DEFAULT 1,
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6), updatedAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6)
+) CHARACTER SET utf8mb4;
+
+CREATE TABLE site_settings (
+  id INT AUTO_INCREMENT PRIMARY KEY, `key` VARCHAR(64) NOT NULL UNIQUE, value TEXT NOT NULL
+) CHARACTER SET utf8mb4;
+
+INSERT INTO categories(type,name,sort) VALUES
+('work','AI 工具',1),('work','效率工具',2),('work','桌面应用',3),('work','小程序',4),('work','其他',5),
+('bounty','应用开发',1),('bounty','小程序开发',2),('bounty','UI 设计',3),('bounty','其他',4),
+('article','软著',1),('article','备案',2),('article','补贴政策',3);

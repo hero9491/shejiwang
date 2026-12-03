@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS video_jobs (
+  id INT NOT NULL AUTO_INCREMENT,
+  userId INT NOT NULL,
+  status VARCHAR(16) NOT NULL DEFAULT 'queued',
+  mode VARCHAR(16) NOT NULL,
+  sourcePath VARCHAR(255) NOT NULL,
+  outputPath VARCHAR(255) NULL,
+  originalSize BIGINT NOT NULL,
+  outputSize BIGINT NULL,
+  progress INT NOT NULL DEFAULT 0,
+  attempts INT NOT NULL DEFAULT 0,
+  error TEXT NULL,
+  startedAt DATETIME NULL,
+  completedAt DATETIME NULL,
+  createdAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updatedAt DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  KEY idx_video_jobs_user (userId),
+  KEY idx_video_jobs_status (status),
+  CONSTRAINT fk_video_jobs_user FOREIGN KEY (userId) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

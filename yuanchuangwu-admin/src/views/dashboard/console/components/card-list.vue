@@ -1,0 +1,138 @@
+<script setup lang="ts">
+import { reactive } from "vue";
+import { CountTo } from "@/components";
+import { useNamespace } from "@/composables";
+
+const ns = useNamespace();
+
+const dataList = reactive([
+  {
+    des: "总访问次数",
+    icon: "&#xe721;",
+    startVal: 0,
+    duration: 1000,
+    num: 9120,
+    change: "+20%",
+    iconClass: `${ns.join("bg-primary")}`,
+  },
+  {
+    des: "在线访客数",
+    icon: "&#xe724;",
+    startVal: 0,
+    duration: 1000,
+    num: 182,
+    change: "+10%",
+    iconClass: `${ns.join("bg-success")}`,
+  },
+  {
+    des: "点击量",
+    icon: "&#xe7aa;",
+    startVal: 0,
+    duration: 1000,
+    num: 9520,
+    change: "-12%",
+    iconClass: `${ns.join("bg-warning")}`,
+  },
+  {
+    des: "新用户",
+    icon: "&#xe82a;",
+    startVal: 0,
+    duration: 1000,
+    num: 156,
+    change: "+30%",
+    iconClass: `${ns.join("bg-danger")}`,
+  },
+]);
+</script>
+
+<template>
+  <el-row :gutter="20" class="card-list flx-wrap">
+    <el-col v-for="(item, index) in dataList" :key="index" :sm="12" :md="6" :lg="6">
+      <div class="tk-card-minimal hover">
+        <span class="des subtitle">{{ item.des }}</span>
+
+        <CountTo class="number box-title" :end-val="item.num" :duration="1" separator="" />
+
+        <div class="change-box">
+          <span class="change-text">较上周</span>
+          <span
+            class="change"
+            :class="[item.change.indexOf('+') === -1 ? ns.join('text-danger') : ns.join('text-success')]"
+          >
+            {{ item.change }}
+          </span>
+        </div>
+        <Icon class="icon-teek" :icon="item.icon" :class="item.iconClass"></Icon>
+      </div>
+    </el-col>
+  </el-row>
+</template>
+
+<style lang="scss" scoped>
+@use "@styles/mixins/function" as *;
+
+.card-list {
+  background-color: transparent !important;
+
+  .#{$teek-namespace}-card-minimal {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    width: 100%;
+    height: 140px;
+    padding: 0 18px;
+    list-style: none;
+
+    $icon-size: 52px;
+
+    .icon-teek {
+      position: absolute;
+      top: 0;
+      right: 20px;
+      bottom: 0;
+      width: $icon-size;
+      height: $icon-size;
+      margin: auto;
+      overflow: hidden;
+      font-size: 22px;
+      line-height: $icon-size;
+      text-align: center;
+      border-radius: 12px;
+    }
+
+    .des {
+      display: block;
+      height: 14px;
+      font-size: 14px;
+      line-height: 14px;
+    }
+
+    .number {
+      display: block;
+      margin-top: 10px;
+      font-size: 28px;
+      font-weight: 400;
+    }
+
+    .change-box {
+      display: flex;
+      align-items: center;
+      margin-top: 10px;
+
+      .change-text {
+        display: block;
+        font-size: 13px;
+        color: cssVar(gray-color-600);
+      }
+
+      .change {
+        display: block;
+        margin-left: 5px;
+        font-size: 13px;
+        font-weight: bold;
+      }
+    }
+  }
+}
+</style>
